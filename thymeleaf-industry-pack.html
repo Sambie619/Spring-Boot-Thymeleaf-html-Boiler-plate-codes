@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spring Boot + Thymeleaf Industry Pack (Cheat Sheet)</title>
+
+  <style>
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      line-height: 1.5;
+      margin: 0;
+      padding: 28px;
+      background: #0b1020;
+      color: #e5e7eb;
+    }
+
+    h1 { font-size: 26px; margin: 0 0 18px; }
+    h2 { font-size: 18px; margin: 22px 0 10px; }
+    p { margin: 10px 0; color: #cbd5e1; }
+
+    .note {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin: 14px 0;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(34,197,94,0.14);
+      border: 1px solid rgba(34,197,94,0.25);
+      color: #bbf7d0;
+      margin-right: 8px;
+    }
+
+    pre {
+      background: #0a0f1e;
+      border: 1px solid rgba(255,255,255,0.10);
+      padding: 14px 16px;
+      border-radius: 14px;
+      overflow-x: auto;
+      margin: 10px 0 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+      color: #e5e7eb;
+      white-space: pre;
+    }
+
+    .footer {
+      margin-top: 26px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    a { color: #93c5fd; }
+  </style>
+</head>
+
+<body>
+
+<h1>Spring Boot + Thymeleaf Industry Pack (Cheat Sheet)</h1>
+
+<div class="note">
+  <span class="tag">Copy-Paste</span>
+  <span class="tag">No Bootstrap</span>
+  <span class="tag">Thymeleaf</span>
+  <p>
+    Save this file in your GitHub repo as <b>thymeleaf-industry-pack.html</b>.
+    GitHub will render it nicely with code blocks.
+  </p>
+</div>
+
+<h2>✅ 1) MUST HAVE BASE HTML (Thymeleaf)</h2>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th="http://www.thymeleaf.org"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title th:text="${pageTitle}"&gt;Page&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;h1 th:text="${heading}"&gt;Heading&lt;/h1&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+
+<h2>✅ 2) PRINT VARIABLES (MOST USED)</h2>
+<pre><code>&lt;p th:text="${name}"&gt;Name here&lt;/p&gt;
+
+&lt;span th:text="${student.email}"&gt;email&lt;/span&gt;
+
+&lt;!-- Text + variable --&gt;
+&lt;p th:text="'Hello, ' + ${student.name} + '!'"&gt;Hello&lt;/p&gt;
+
+&lt;!-- Safe default if null --&gt;
+&lt;p th:text="${student.phone ?: 'N/A'}"&gt;N/A&lt;/p&gt;
+</code></pre>
+
+<h2>✅ 3) LINKS (Normal + Path Variable + Query Param)</h2>
+<pre><code>&lt;!-- Simple --&gt;
+&lt;a th:href="@{/students}"&gt;Students&lt;/a&gt;
+
+&lt;!-- Path variable --&gt;
+&lt;a th:href="@{/students/edit/{id}(id=${student.id})}"&gt;Edit&lt;/a&gt;
+
+&lt;!-- Multiple path variables --&gt;
+&lt;a th:href="@{/batch/{batchId}/exam/{examId}(batchId=${b.id}, examId=${e.id})}"&gt;
+  Open Exam
+&lt;/a&gt;
+
+&lt;!-- Query param --&gt;
+&lt;a th:href="@{/students(keyword=${keyword})}"&gt;Search&lt;/a&gt;
+
+&lt;!-- Multiple query params --&gt;
+&lt;a th:href="@{/students(page=${page}, size=${size}, keyword=${keyword})}"&gt;
+  Next
+&lt;/a&gt;
+</code></pre>
+
+<h2>✅ 4) LOOP (th:each) + INDEX</h2>
+<pre><code>&lt;ul&gt;
+  &lt;li th:each="s : ${students}" th:text="${s.name}"&gt;Name&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;!-- With index --&gt;
+&lt;tr th:each="s, stat : ${students}"&gt;
+  &lt;td th:text="${stat.count}"&gt;1&lt;/td&gt;
+  &lt;td th:text="${s.name}"&gt;Name&lt;/td&gt;
+&lt;/tr&gt;
+</code></pre>
+
+<h2>✅ 5) IF / UNLESS (Condition rendering)</h2>
+<pre><code>&lt;p th:if="${students.size() == 0}"&gt;No students found&lt;/p&gt;
+
+&lt;p th:unless="${students.size() == 0}"&gt;Students exist&lt;/p&gt;
+
+&lt;!-- Boolean --&gt;
+&lt;p th:if="${student.active}"&gt;Active&lt;/p&gt;
+&lt;p th:if="${!student.active}"&gt;Inactive&lt;/p&gt;
+</code></pre>
+
+<h2>✅ 6) SWITCH CASE (Very useful)</h2>
+<pre><code>&lt;span th:switch="${student.status}"&gt;
+  &lt;span th:case="'ACTIVE'"&gt;Active&lt;/span&gt;
+  &lt;span th:case="'INACTIVE'"&gt;Inactive&lt;/span&gt;
+  &lt;span th:case="*"&gt;Unknown&lt;/span&gt;
+&lt;/span&gt;
+</code></pre>
+
+<h2>✅ 7) FORM BASICS (th:object + th:field)</h2>
+<pre><code>&lt;!-- Add / Edit Form --&gt;
+&lt;form th:action="@{/students/save}" th:object="${student}" method="post"&gt;
+
+  &lt;input type="hidden" th:field="*{id}" /&gt;
+
+  &lt;label&gt;Name&lt;/label&gt;
+  &lt;input type="text" th:field="*{name}" /&gt;
+
+  &lt;label&gt;Email&lt;/label&gt;
+  &lt;input type="email" th:field="*{email}" /&gt;
+
+  &lt;button type="submit"&gt;Save&lt;/button&gt;
+
+&lt;/form&gt;
+</code></pre>
+
+<h2>✅ 8) DROPDOWN SELECT (Most common in real apps)</h2>
+<pre><code>&lt;!-- Simple dropdown (String field) --&gt;
+&lt;label&gt;Department&lt;/label&gt;
+&lt;select th:field="*{department}"&gt;
+  &lt;option value=""&gt;-- Select --&lt;/option&gt;
+  &lt;option value="CSE"&gt;CSE&lt;/option&gt;
+  &lt;option value="ECE"&gt;ECE&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;!-- Dropdown from DB list --&gt;
+&lt;label&gt;Course&lt;/label&gt;
+&lt;select th:field="*{courseId}"&gt;
+  &lt;option value=""&gt;-- Select Course --&lt;/option&gt;
+
+  &lt;option th:each="c : ${courseList}"
+          th:value="${c.id}"
+          th:text="${c.courseName}"&gt;
+  &lt;/option&gt;
+&lt;/select&gt;
+</code></pre>
+
+<h2>✅ 9) RADIO BUTTON (Very common)</h2>
+<pre><code>&lt;label&gt;Gender&lt;/label&gt;
+
+&lt;input type="radio" th:field="*{gender}" value="MALE" /&gt; Male
+&lt;input type="radio" th:field="*{gender}" value="FEMALE" /&gt; Female
+</code></pre>
+
+<h2>✅ 10) CHECKBOX (Boolean field)</h2>
+<pre><code>&lt;label&gt;
+  &lt;input type="checkbox" th:field="*{active}" /&gt;
+  Active
+&lt;/label&gt;
+</code></pre>
+
+<h2>✅ 11) CHECKBOX LIST (Multiple selections)</h2>
+<pre><code>&lt;!-- Example: List&lt;Integer&gt; skillIds --&gt;
+&lt;div th:each="skill : ${skills}"&gt;
+  &lt;label&gt;
+    &lt;input type="checkbox"
+           name="skillIds"
+           th:value="${skill.id}"
+           th:checked="${selectedSkillIds != null and selectedSkillIds.contains(skill.id)}"/&gt;
+    &lt;span th:text="${skill.name}"&gt;&lt;/span&gt;
+  &lt;/label&gt;
+&lt;/div&gt;
+</code></pre>
+
+<h2>✅ 12) TEXTAREA</h2>
+<pre><code>&lt;label&gt;Address&lt;/label&gt;
+&lt;textarea th:field="*{address}" rows="4"&gt;&lt;/textarea&gt;
+</code></pre>
+
+<h2>✅ 13) DATE INPUT (LocalDate)</h2>
+<pre><code>&lt;label&gt;Date of Birth&lt;/label&gt;
+&lt;input type="date" th:field="*{dob}" /&gt;
+</code></pre>
+
+<h2>✅ 14) FILE UPLOAD (Real industry feature)</h2>
+<pre><code>&lt;form th:action="@{/upload}" method="post" enctype="multipart/form-data"&gt;
+  &lt;label&gt;Upload File&lt;/label&gt;
+  &lt;input type="file" name="file" /&gt;
+
+  &lt;button type="submit"&gt;Upload&lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+
+<h2>✅ 15) DISPLAY IMAGE FROM BACKEND</h2>
+<pre><code>&lt;img th:src="@{/files/{id}(id=${student.photoId})}" alt="Photo" /&gt;
+</code></pre>
+
+<h2>✅ 16) TABLE LIST (Industry CRUD) — PURE HTML</h2>
+<pre><code>&lt;table border="1" cellpadding="8" cellspacing="0"&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th&gt;#&lt;/th&gt;
+      &lt;th&gt;Name&lt;/th&gt;
+      &lt;th&gt;Email&lt;/th&gt;
+      &lt;th&gt;Actions&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+
+  &lt;tbody&gt;
+    &lt;tr th:each="s, stat : ${students}"&gt;
+      &lt;td th:text="${stat.count}"&gt;1&lt;/td&gt;
+      &lt;td th:text="${s.name}"&gt;Name&lt;/td&gt;
+      &lt;td th:text="${s.email}"&gt;Email&lt;/td&gt;
+
+      &lt;td&gt;
+        &lt;a th:href="@{/students/edit/{id}(id=${s.id})}"&gt;Edit&lt;/a&gt;
+        |
+        &lt;a th:href="@{/students/delete/{id}(id=${s.id})}"
+           onclick="return confirm('Delete this record?')"&gt;
+           Delete
+        &lt;/a&gt;
+      &lt;/td&gt;
+    &lt;/tr&gt;
+
+    &lt;tr th:if="${#lists.isEmpty(students)}"&gt;
+      &lt;td colspan="4"&gt;No records found&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;
+</code></pre>
+
+<h2>✅ 17) FLASH MESSAGES (Success / Error)</h2>
+<pre><code>// Backend example:
+redirectAttributes.addFlashAttribute("success", "Saved successfully!");
+redirectAttributes.addFlashAttribute("error", "Something went wrong!");
+
+// Thymeleaf:
+&lt;div th:if="${success}"&gt;
+  &lt;p th:text="${success}"&gt;&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;div th:if="${error}"&gt;
+  &lt;p th:text="${error}"&gt;&lt;/p&gt;
+&lt;/div&gt;
+</code></pre>
+
+<h2>✅ 18) FORM VALIDATION ERROR DISPLAY (SUPER IMPORTANT)</h2>
+<pre><code>&lt;!-- For a field --&gt;
+&lt;input type="text" th:field="*{name}" /&gt;
+&lt;div th:if="${#fields.hasErrors('name')}" th:errors="*{name}"&gt;&lt;/div&gt;
+
+&lt;!-- Global errors --&gt;
+&lt;div th:if="${#fields.hasGlobalErrors()}"&gt;
+  &lt;p th:each="err : ${#fields.globalErrors()}" th:text="${err}"&gt;&lt;/p&gt;
+&lt;/div&gt;
+</code></pre>
+
+<h2>✅ 19) DISABLE BUTTON BASED ON CONDITION</h2>
+<pre><code>&lt;button type="submit" th:disabled="${student.active == false}"&gt;
+  Submit
+&lt;/button&gt;
+</code></pre>
+
+<h2>✅ 20) READONLY INPUT</h2>
+<pre><code>&lt;input type="text" th:field="*{email}" readonly /&gt;
+</code></pre>
+
+<h2>✅ 21) HIDE/SHOW BLOCK BASED ON ROLE</h2>
+<pre><code>&lt;!-- If you pass role into model like ${role} --&gt;
+&lt;div th:if="${role == 'ADMIN'}"&gt;
+  &lt;a th:href="@{/admin}"&gt;Admin Panel&lt;/a&gt;
+&lt;/div&gt;
+</code></pre>
+
+<h2>✅ 22) FRAGMENTS (HEADER / FOOTER REUSE) — INDUSTRY MUST</h2>
+<pre><code>&lt;!-- header.html --&gt;
+&lt;div th:fragment="header"&gt;
+  &lt;h2&gt;My App&lt;/h2&gt;
+  &lt;hr/&gt;
+&lt;/div&gt;
+
+&lt;!-- footer.html --&gt;
+&lt;div th:fragment="footer"&gt;
+  &lt;hr/&gt;
+  &lt;p&gt;© 2026 My App&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;!-- Use it in any page --&gt;
+&lt;div th:replace="fragments/header :: header"&gt;&lt;/div&gt;
+
+&lt;h3&gt;Page Content&lt;/h3&gt;
+
+&lt;div th:replace="fragments/footer :: footer"&gt;&lt;/div&gt;
+</code></pre>
+
+<h2>✅ 23) MASTER LAYOUT FRAGMENT (ULTRA INDUSTRY)</h2>
+<pre><code>&lt;!-- layout.html --&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html xmlns:th="http://www.thymeleaf.org"&gt;
+&lt;body&gt;
+
+&lt;div th:fragment="layout(content)"&gt;
+  &lt;div&gt;
+    &lt;h2&gt;My App&lt;/h2&gt;
+    &lt;hr/&gt;
+  &lt;/div&gt;
+
+  &lt;div th:replace="${content}"&gt;&lt;/div&gt;
+
+  &lt;div&gt;
+    &lt;hr/&gt;
+    &lt;p&gt;Footer&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+
+&lt;!-- Use: --&gt;
+&lt;div th:replace="fragments/layout :: layout(~{::section})"&gt;
+  &lt;section&gt;
+    &lt;h3&gt;Students&lt;/h3&gt;
+  &lt;/section&gt;
+&lt;/div&gt;
+</code></pre>
+
+<h2>✅ 24) PAGINATION TEMPLATE (Simple + Real)</h2>
+<pre><code>&lt;!-- Assume backend sends: currentPage, totalPages --&gt;
+
+&lt;div th:if="${totalPages > 1}"&gt;
+
+  &lt;a th:if="${currentPage > 0}"
+     th:href="@{/students(page=${currentPage - 1})}"&gt;
+     Prev
+  &lt;/a&gt;
+
+  &lt;span th:text="'Page ' + (${currentPage + 1}) + ' of ' + ${totalPages}"&gt;&lt;/span&gt;
+
+  &lt;a th:if="${currentPage &lt; totalPages - 1}"
+     th:href="@{/students(page=${currentPage + 1})}"&gt;
+     Next
+  &lt;/a&gt;
+
+&lt;/div&gt;
+</code></pre>
+
+<h2>✅ 25) ENUM DROPDOWN (VERY COMMON)</h2>
+<pre><code>&lt;!-- Example: ExamMode { ONLINE, OFFLINE } --&gt;
+
+&lt;select th:field="*{examMode}"&gt;
+  &lt;option value=""&gt;-- Select --&lt;/option&gt;
+  &lt;option th:each="m : ${T(com.app.enums.ExamMode).values()}"
+          th:value="${m}"
+          th:text="${m}"&gt;
+  &lt;/option&gt;
+&lt;/select&gt;
+</code></pre>
+
+<h2>✅ 26) FORMAT DATE DISPLAY (LocalDateTime)</h2>
+<pre><code>&lt;span th:text="${#temporals.format(exam.examDate, 'dd-MM-yyyy')}"&gt;&lt;/span&gt;
+
+&lt;span th:text="${#temporals.format(exam.createdAt, 'dd-MM-yyyy HH:mm')}"&gt;&lt;/span&gt;
+</code></pre>
+
+<h2>✅ 27) FORMAT NUMBERS</h2>
+<pre><code>&lt;span th:text="${#numbers.formatDecimal(score, 1, 2)}"&gt;&lt;/span&gt;
+</code></pre>
+
+<h2>✅ 28) HIGHLIGHT ROW CONDITIONALLY</h2>
+<pre><code>&lt;tr th:each="s : ${students}"
+    th:style="${s.active == false} ? 'background:#ffe6e6;' : ''"&gt;
+</code></pre>
+
+<h2>✅ 29) EMPTY STATE TEMPLATE (Very industry)</h2>
+<pre><code>&lt;div th:if="${#lists.isEmpty(list)}"&gt;
+  &lt;h3&gt;No Data&lt;/h3&gt;
+  &lt;p&gt;Nothing to show here yet.&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;div th:unless="${#lists.isEmpty(list)}"&gt;
+  &lt;!-- table here --&gt;
+&lt;/div&gt;
+</code></pre>
+
+<h2>✅ 30) LOGIN ERROR DISPLAY (Spring Security)</h2>
+<pre><code>&lt;div th:if="${param.error}"&gt;
+  &lt;p&gt;Invalid username or password&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;div th:if="${param.logout}"&gt;
+  &lt;p&gt;You have been logged out successfully&lt;/p&gt;
+&lt;/div&gt;
+</code></pre>
+
+<h2>✅ 31) CSRF TOKEN (Spring Security Forms)</h2>
+<pre><code>&lt;input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" /&gt;
+</code></pre>
+
+<h2>✅ 32) POST DELETE SAFELY (Industry way)</h2>
+<pre><code>&lt;!-- Instead of GET /delete/1, do POST: --&gt;
+
+&lt;form th:action="@{/students/delete}" method="post"&gt;
+  &lt;input type="hidden" name="id" th:value="${s.id}" /&gt;
+
+  &lt;button type="submit" onclick="return confirm('Delete?')"&gt;
+    Delete
+  &lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+
+<h2>✅ 33) MULTI ACTION BUTTONS (Edit + View + Delete)</h2>
+<pre><code>&lt;td&gt;
+  &lt;a th:href="@{/students/view/{id}(id=${s.id})}"&gt;View&lt;/a&gt; |
+  &lt;a th:href="@{/students/edit/{id}(id=${s.id})}"&gt;Edit&lt;/a&gt; |
+
+  &lt;form th:action="@{/students/delete}" method="post" style="display:inline;"&gt;
+    &lt;input type="hidden" name="id" th:value="${s.id}" /&gt;
+    &lt;button type="submit" onclick="return confirm('Delete?')"&gt;Delete&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/td&gt;
+</code></pre>
+
+<h2>✅ 34) READ REQUEST PARAMS IN HTML</h2>
+<pre><code>&lt;!-- Example: search keyword stays inside input. --&gt;
+&lt;input type="text" name="keyword" th:value="${param.keyword}" /&gt;
+</code></pre>
+
+<h2>✅ 35) BEST QUICK NAVBAR (Pure HTML)</h2>
+<pre><code>&lt;nav&gt;
+  &lt;a th:href="@{/dashboard}"&gt;Dashboard&lt;/a&gt; |
+  &lt;a th:href="@{/students}"&gt;Students&lt;/a&gt; |
+  &lt;a th:href="@{/courses}"&gt;Courses&lt;/a&gt; |
+  &lt;a th:href="@{/logout}"&gt;Logout&lt;/a&gt;
+&lt;/nav&gt;
+&lt;hr/&gt;
+</code></pre>
+
+<div class="note">
+  <b>FINAL NOTE:</b>
+  These are the exact recurring things you’ll use in 95% of Spring Boot CRUD projects:
+  Variables, Links, Loops, Conditions, Forms, Tables, Validation errors, Flash messages,
+  Fragments, Pagination, Enum dropdown, Spring Security login + csrf.
+</div>
+
+<div class="footer">
+  Tip: In GitHub, if you want the BEST code highlighting, also keep a <b>README.md</b> version with fenced code blocks.
+</div>
+
+</body>
+</html>
